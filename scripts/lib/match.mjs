@@ -104,6 +104,17 @@ function rank(cands, year) {
   return [sameYear, ...sorted.filter((c) => c !== sameYear)];
 }
 
+// A row that already names its TMDB film (data/ratings.json `tmdbId`, or `skip`)
+// needs no search: it resolves exactly as an override would. Returns null for a row
+// without a pin, which then goes through matchMovie.
+export function pinnedMatch({ tmdbId, skip }) {
+  if (skip) return { id: null, status: 'override', review: null };
+  if (Array.isArray(tmdbId))
+    return { id: tmdbId[0], ids: tmdbId, status: 'override', review: null };
+  if (tmdbId != null) return { id: tmdbId, status: 'override', review: null };
+  return null;
+}
+
 // Matches one Excel row (title + year) to a TMDB movie.
 // Returns { id, status, review } where status is one of
 // 'override' | 'exact' | 'loose' | 'ambiguous' | 'unmatched'.

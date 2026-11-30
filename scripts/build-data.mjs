@@ -1,8 +1,8 @@
 import 'dotenv/config';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { parseRatings, parseAsl } from './lib/excel.mjs';
-import { matchMovie, normalizeTitle } from './lib/match.mjs';
+import { loadRated, loadAsl } from './lib/sources.mjs';
+import { matchMovie, pinnedMatch, normalizeTitle } from './lib/match.mjs';
 import {
   movieDetails,
   searchPerson,
@@ -22,6 +22,8 @@ import { filmCredits, buildPeople } from './lib/people.mjs';
 import { importStills } from './lib/stills.mjs';
 
 const offline = process.argv.includes('--excel-only');
+// Read the spreadsheets even when data/ratings.json and data/asl.json exist.
+const fromExcel = process.argv.includes('--from-excel');
 const OUT_DIR = path.resolve('data/generated');
 const REVIEW_DIR = path.resolve('data/review');
 // Base layer target ≥20,000 movies: TMDB top-rated + popular list pages (20
@@ -50,11 +52,13 @@ const log = (...a) => console.log(...a);
 
 async function main() {
   const t0 = Date.now();
-  log('• Parsing Excel sources…');
-  const [{ movies: rated, warnings: excelWarnings }, { rows: aslRows, skipped: aslSkipped }] =
-    await Promise.all([parseRatings('Rating_DB.xlsx'), parseAsl('ASL_DB.xlsx')]);
+  log('• Reading ratings and ASL…');
+  const [
+    { movies: rated, warnings: excelWarnings, source: ratedSource },
+    { rows: aslRows, skipped: aslSkipped, source: aslSource },
+  ] = await Promise.all([loadRated({ fromExcel }), loadAsl({ fromExcel })]);
   log(
-    `  ${rated.length} rated films, ${aslRows.length} ASL rows (${aslSkipped.length} skipped: NA/?/avg rows)`,
+    `  ${rated.length} rated films (${ratedSource}), ${aslRows.length} ASL rows (${aslSource}; ${aslSkipped.length} skipped: NA/?/avg rows)`,
   );
 
   const config = await loadJson('data/collections.config.json', { collections: [] });
@@ -70,7 +74,10 @@ async function main() {
   let matchedCount = 0;
   // Match in parallel, then record in Excel order so "keeping the first" for
   // duplicate rows is deterministic (not whichever search finished first).
-  const matches = await Promise.all(rated.map((m) => matchMovie(m, { overrides, offline })));
+  // Rows that pin a TMDB id skip the search.
+  const matches = await Promise.all(
+    rated.map((m) => pinnedMatch(m) ?? matchMovie(m, { overrides, offline })),
+  );
   rated.forEach((m, i) => {
     const res = matches[i];
     if (res.review) {
