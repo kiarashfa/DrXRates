@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-01T01:10:34.795Z",
+  "generatedAt": "2026-12-01T12:39:17.799Z",
   "imageBase": "https://image.tmdb.org/t/p/",
   "counts": {
-    "movies": 21175,
-    "rated": 1310,
+    "movies": 21176,
+    "rated": 1311,
     "withAsl": 1490,
     "directors": 154,
     "collections": 38,
-    "withStills": 1294,
-    "stills": 9767
+    "withStills": 1295,
+    "stills": 9788
   },
   "omdbCoverage": {
-    "have": 20379,
-    "withImdbId": 20801,
-    "ratedWithOmdb": 1310,
+    "have": 20380,
+    "withImdbId": 20802,
+    "ratedWithOmdb": 1311,
     "limitHit": false
   },
   "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB."
