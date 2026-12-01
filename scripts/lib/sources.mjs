@@ -38,13 +38,17 @@ function aslProblem(r) {
   if (typeof r.director !== 'string' || !r.director) return 'director must be a non-empty string';
   if (typeof r.title !== 'string' || !r.title) return 'title must be a non-empty string';
   if (r.year !== null && !Number.isInteger(r.year)) return 'year must be an integer or null';
+  if (r.tmdbId !== undefined && !(Number.isSafeInteger(r.tmdbId) && r.tmdbId > 0)) {
+    return 'tmdbId must be a positive integer';
+  }
   if (typeof r.asl !== 'number' || !(r.asl > 0)) return 'asl must be a positive number';
   if (r.marker !== null && typeof r.marker !== 'string') return 'marker must be a string or null';
   return null;
 }
 
-// Average shot length rows, in file order: { director, title, year, asl, marker }.
-// A director's films are listed together; the file holds measured values only.
+// Average shot length rows, in file order: { director, title, year, tmdbId?, asl, marker }.
+// A director's films are listed together; the file holds measured values only. A row
+// with `tmdbId` belongs to that film; a row without one is joined by title and year.
 export async function loadAsl() {
   const rows = JSON.parse(await readFile(ASL_JSON, 'utf8'));
   if (!Array.isArray(rows)) throw new Error(`${ASL_JSON} must hold a JSON array`);

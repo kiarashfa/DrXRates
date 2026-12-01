@@ -391,19 +391,27 @@ async function main() {
   );
 
   log('• Joining ASL data…');
+  // Rows that pin a TMDB film attach to that film; the others join by title and year ±1.
   const aslIndex = new Map();
+  const aslByFilm = new Map();
   for (const r of aslRows) {
-    const key = `${normalizeTitle(r.title)}|${r.year}`;
-    if (!aslIndex.has(key)) aslIndex.set(key, []);
-    aslIndex.get(key).push(r);
+    const [index, key] =
+      r.tmdbId != null ? [aslByFilm, r.tmdbId] : [aslIndex, `${normalizeTitle(r.title)}|${r.year}`];
+    if (!index.has(key)) index.set(key, []);
+    index.get(key).push(r);
   }
   const movieIdByTitleYear = new Map();
   let aslAttached = 0;
   for (const rec of records.values()) {
-    if (rec.year == null) continue;
-    movieIdByTitleYear.set(`${normalizeTitle(rec.title)}|${rec.year}`, rec.id);
-    for (const dy of [0, -1, 1]) {
-      const rows = aslIndex.get(`${normalizeTitle(rec.title)}|${rec.year + dy}`);
+    if (rec.year != null)
+      movieIdByTitleYear.set(`${normalizeTitle(rec.title)}|${rec.year}`, rec.id);
+    const pinned = aslByFilm.get(rec.id);
+    const groups = pinned
+      ? [pinned]
+      : rec.year == null
+        ? []
+        : [0, -1, 1].map((dy) => aslIndex.get(`${normalizeTitle(rec.title)}|${rec.year + dy}`));
+    for (const rows of groups) {
       if (rows?.length === 1) {
         rec.asl = { value: rows[0].asl, director: rows[0].director };
         aslAttached++;
@@ -497,9 +505,13 @@ async function main() {
     const films = rows
       .map((r) => {
         const movieId =
-          r.year != null
-            ? (movieIdByTitleYear.get(`${normalizeTitle(r.title)}|${r.year}`) ?? null)
-            : null;
+          r.tmdbId != null
+            ? records.has(r.tmdbId)
+              ? r.tmdbId
+              : null
+            : r.year != null
+              ? (movieIdByTitleYear.get(`${normalizeTitle(r.title)}|${r.year}`) ?? null)
+              : null;
         return { title: r.title, year: r.year, asl: r.asl, movieId };
       })
       .sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999));
