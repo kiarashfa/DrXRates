@@ -1,10 +1,6 @@
-// Where the build reads Dr. X's data: data/ratings.json and data/asl.json when they
-// exist, otherwise the spreadsheets. `fromExcel` forces the spreadsheets, so both
-// paths can be built and compared. Each loader returns the same row shape as the
-// spreadsheet parser, so the rest of the build is unchanged.
-import { existsSync } from 'node:fs';
+// Dr. X's own data for the build: rated films from data/ratings.json and average
+// shot lengths from data/asl.json.
 import { readFile } from 'node:fs/promises';
-import { parseRatings as parseRatingsXlsx, parseAsl as parseAslXlsx } from './excel.mjs';
 import {
   parseRatings,
   assertValidRatings,
@@ -16,22 +12,16 @@ import { computeTotals } from '../../shared/rating-meta.mjs';
 
 export const RATINGS_JSON = 'data/ratings.json';
 export const ASL_JSON = 'data/asl.json';
-export const RATINGS_XLSX = 'Rating_DB.xlsx';
-export const ASL_XLSX = 'ASL_DB.xlsx';
 
-// Rated films. Rows from ratings.json carry `tmdbId` / `skip`; `excelRow` holds the
-// file line so review entries can point at the row.
-export async function loadRated({ fromExcel = false } = {}) {
-  if (fromExcel || !existsSync(RATINGS_JSON)) {
-    const { movies, warnings } = await parseRatingsXlsx(RATINGS_XLSX);
-    return { source: RATINGS_XLSX, movies, warnings };
-  }
+// Rated films in file order, with scores as a { criterionKey: score } object and
+// the derived totals. `line` is the row's line in the file, for review messages.
+export async function loadRated() {
   const rows = parseRatings(await readFile(RATINGS_JSON, 'utf8'));
   assertValidRatings(rows);
-  const movies = rows.map((r, i) => {
+  return rows.map((r, i) => {
     const scores = scoresToObject(r.scores);
     return {
-      excelRow: lineOfRow(i),
+      line: lineOfRow(i),
       title: r.title,
       year: r.year,
       scores,
@@ -41,7 +31,6 @@ export async function loadRated({ fromExcel = false } = {}) {
       skip: r.skip === true,
     };
   });
-  return { source: RATINGS_JSON, movies, warnings: [] };
 }
 
 function aslProblem(r) {
@@ -54,18 +43,14 @@ function aslProblem(r) {
   return null;
 }
 
-// Average shot length rows, in sheet order: { director, title, year, asl, marker }.
-// ASL_JSON holds only valid rows; the sheet's placeholder rows were dropped from it.
-export async function loadAsl({ fromExcel = false } = {}) {
-  if (fromExcel || !existsSync(ASL_JSON)) {
-    const { rows, skipped } = await parseAslXlsx(ASL_XLSX);
-    return { source: ASL_XLSX, rows, skipped };
-  }
+// Average shot length rows, in file order: { director, title, year, asl, marker }.
+// A director's films are listed together; the file holds measured values only.
+export async function loadAsl() {
   const rows = JSON.parse(await readFile(ASL_JSON, 'utf8'));
   if (!Array.isArray(rows)) throw new Error(`${ASL_JSON} must hold a JSON array`);
   rows.forEach((r, i) => {
     const problem = aslProblem(r);
     if (problem) throw new Error(`${ASL_JSON} line ${lineOfRow(i)}: ${problem}`);
   });
-  return { source: ASL_JSON, rows, skipped: [] };
+  return rows;
 }

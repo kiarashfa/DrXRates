@@ -25,8 +25,8 @@ function titlesEqual(a, b) {
   return a === b || stripThe(a) === stripThe(b);
 }
 
-// 'Anchorman 2' vs 'Anchorman 2: The Legend Continues': the Excel title is a
-// word-boundary prefix and the extra text looks like a subtitle, or the Excel
+// 'Anchorman 2' vs 'Anchorman 2: The Legend Continues': the rated title is a
+// word-boundary prefix and the extra text looks like a subtitle, or the rated
 // title is the movie's suffix behind a short prelude ("Lemony Snicket's …").
 function subtitleMatch(candNorm, candRaw, norm) {
   const n = stripThe(norm);
@@ -78,7 +78,7 @@ function summarize(c) {
 }
 
 // Most-voted first (the film people actually watched), then closest to the
-// Excel year, then popularity. Popularity alone is a poor ranking: it tracks
+// rated year, then popularity. Popularity alone is a poor ranking: it tracks
 // recent traffic, so a 2-vote namesake can outrank the well-known film.
 function byVotes(year) {
   return (a, b) =>
@@ -94,7 +94,7 @@ function clearFavourite(sorted) {
   return votes(a) >= 50 && votes(a) >= 10 * votes(b);
 }
 
-// Orders candidates for picking. A film dated exactly the Excel year keeps
+// Orders candidates for picking. A film dated exactly the rated year keeps
 // priority (remakes often land a year apart: Perfect Strangers 2016 vs 2017)
 // unless an off-by-one film dwarfs it (the premiere-vs-release-year case).
 function rank(cands, year) {
@@ -115,7 +115,7 @@ export function pinnedMatch({ tmdbId, skip }) {
   return null;
 }
 
-// Matches one Excel row (title + year) to a TMDB movie.
+// Matches one row (title + year) of data/ratings.json or a collection list to a TMDB movie.
 // Returns { id, status, review } where status is one of
 // 'override' | 'exact' | 'loose' | 'ambiguous' | 'unmatched'.
 // Anything not 'exact'/'override' also produces a review entry: never a silent guess.
@@ -123,7 +123,7 @@ export async function matchMovie({ title, year }, { overrides = {}, offline = fa
   const key = `${title}|${year}`;
   if (overrides[key] != null) {
     const o = overrides[key];
-    // An array means one Excel row rates every part of a film TMDB splits in two
+    // An array means one row rates every part of a film TMDB splits in two
     // (Nymphomaniac Vol. I + II): the same scores go to each id.
     if (Array.isArray(o)) return { id: o[0], ids: o, status: 'override', review: null };
     return { id: o === 'skip' ? null : o, status: 'override', review: null };
@@ -144,7 +144,7 @@ export async function matchMovie({ title, year }, { overrides = {}, offline = fa
     if (results.length) searchNote = 'matched via secondary year field';
   }
   // Always pool the year-less search too. TMDB's year filters return only that
-  // exact year, so when Excel carries the premiere year and TMDB the release
+  // exact year, so when the row carries the premiere year and TMDB the release
   // year (Crash 2004 vs 2005, Split 2016 vs 2017), the real film never showed
   // up and an obscure same-year namesake was accepted silently.
   const yearless = await searchMovie(title, {}, opts);
@@ -163,7 +163,7 @@ export async function matchMovie({ title, year }, { overrides = {}, offline = fa
     searchNote = 'matched via year-less search, year within ±1';
 
   if (!results.length) {
-    // Exact title exists but under a different year: probably a year typo in Excel.
+    // Exact title exists but under a different year: probably a year typo in the row.
     const exactWrongYear = yearlessAll.filter(
       (c) =>
         titlesEqual(normalizeTitle(c.title), norm) ||
@@ -182,7 +182,7 @@ export async function matchMovie({ title, year }, { overrides = {}, offline = fa
           title,
           year,
           chosen: summarize(pick),
-          reason: `exact title but year differs (Excel ${year} vs TMDB ${candYear(pick)}); check for a year typo`,
+          reason: `exact title but year differs (row ${year} vs TMDB ${candYear(pick)}); check for a year typo`,
           candidates: exactWrongYear.slice(0, 4).map(summarize),
         },
       };

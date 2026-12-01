@@ -1,5 +1,5 @@
 {
-  "_readme": "User-editable. Types: 'director' (person: exact TMDB person name; full directed filmography is auto-resolved; or a 'movies' list for a directing duo), 'franchise' (tmdbCollectionSearch, a string or a list, or explicit tmdbCollectionId; or a 'movies' list for a franchise TMDB does not group), 'custom' (movies: array of {title, year} matched like Excel rows). 'home': true puts a collection on the homepage shelf. Collections with fewer than 5 films are skipped by the build. Order here = display order within each group on the collections page.",
+  "_readme": "User-editable. Types: 'director' (person: exact TMDB person name; full directed filmography is auto-resolved; or a 'movies' list for a directing duo), 'franchise' (tmdbCollectionSearch, a string or a list, or explicit tmdbCollectionId; or a 'movies' list for a franchise TMDB does not group), 'custom' (movies: array of {title, year} matched like rated films without a pinned tmdbId). 'home': true puts a collection on the homepage shelf. Collections with fewer than 5 films are skipped by the build. Order here = display order within each group on the collections page.",
   "collections": [
     {
       "slug": "alfred-hitchcock",

@@ -21,9 +21,8 @@ import { slugify, movieSlug } from '../shared/slug.mjs';
 import { filmCredits, buildPeople } from './lib/people.mjs';
 import { importStills } from './lib/stills.mjs';
 
-const offline = process.argv.includes('--excel-only');
-// Read the spreadsheets even when data/ratings.json and data/asl.json exist.
-const fromExcel = process.argv.includes('--from-excel');
+// Cache only, no network. --excel-only is the older name of the same switch.
+const offline = process.argv.includes('--offline') || process.argv.includes('--excel-only');
 const OUT_DIR = path.resolve('data/generated');
 const REVIEW_DIR = path.resolve('data/review');
 // Base layer target ≥20,000 movies: TMDB top-rated + popular list pages (20
@@ -53,13 +52,8 @@ const log = (...a) => console.log(...a);
 async function main() {
   const t0 = Date.now();
   log('• Reading ratings and ASL…');
-  const [
-    { movies: rated, warnings: excelWarnings, source: ratedSource },
-    { rows: aslRows, skipped: aslSkipped, source: aslSource },
-  ] = await Promise.all([loadRated({ fromExcel }), loadAsl({ fromExcel })]);
-  log(
-    `  ${rated.length} rated films (${ratedSource}), ${aslRows.length} ASL rows (${aslSource}; ${aslSkipped.length} skipped: NA/?/avg rows)`,
-  );
+  const [rated, aslRows] = await Promise.all([loadRated(), loadAsl()]);
+  log(`  ${rated.length} rated films, ${aslRows.length} ASL rows`);
 
   const config = await loadJson('data/collections.config.json', { collections: [] });
   const overridesRaw = await loadJson('data/overrides.json', {});
@@ -72,7 +66,7 @@ async function main() {
   log('• Matching rated films against TMDB…');
   const ratingByTmdbId = new Map();
   let matchedCount = 0;
-  // Match in parallel, then record in Excel order so "keeping the first" for
+  // Match in parallel, then record in file order so "keeping the first" for
   // duplicate rows is deterministic (not whichever search finished first).
   // Rows that pin a TMDB id skip the search.
   const matches = await Promise.all(
@@ -87,7 +81,7 @@ async function main() {
           : res.status === 'ambiguous'
             ? 'ambiguous'
             : 'loose';
-      review[bucket].push({ source: 'ratings', excelRow: m.excelRow, ...res.review });
+      review[bucket].push({ source: 'ratings', line: m.line, ...res.review });
     }
     if (res.id != null) matchedCount++;
     for (const id of res.ids ?? (res.id != null ? [res.id] : [])) {
@@ -95,11 +89,11 @@ async function main() {
         const first = ratingByTmdbId.get(id);
         review.ambiguous.push({
           source: 'ratings',
-          excelRow: m.excelRow,
+          line: m.line,
           title: m.title,
           year: m.year,
           chosen: { id, title: first.title, year: first.year },
-          reason: `two Excel rows resolve to the same TMDB movie (also row ${first.excelRow}, "${first.title}"); keeping the first`,
+          reason: `two rows of data/ratings.json resolve to the same TMDB movie (also line ${first.line}, "${first.title}"); keeping the first`,
           candidates: [],
         });
       } else {
@@ -248,7 +242,7 @@ async function main() {
   // /discover sort, page-capped at 500 by the API; the next band resumes below
   // the previous band's floor). Stops at TARGET_MOVIES. Pages are disk-cached
   // like everything else, so the selection freezes once fetched and re-runs
-  // (including --excel-only) reproduce it exactly.
+  // (including offline runs) reproduce it exactly.
   log(`• Base layer: most-voted films via discover (target ${TARGET_MOVIES})…`);
   const CHUNK_PAGES = 50;
   let bandMax = null; // vote_count.lte of the current band; null = open-topped first band
@@ -361,7 +355,7 @@ async function main() {
   // OMDb poster URLs are often stale (IMDb rotates image ids). A dead URL
   // would render a broken image where the styled no-poster card should be, so
   // verify with a HEAD request before adopting. Only runs for the handful of
-  // TMDB-posterless films, and not in --excel-only mode (no network there).
+  // TMDB-posterless films, and not in offline mode (no network there).
   const posterAlive = async (url) => {
     try {
       return (await fetch(url, { method: 'HEAD' })).ok;
@@ -625,7 +619,7 @@ async function main() {
   await writeFile(path.join(OUT_DIR, 'directors.json'), JSON.stringify(directors), 'utf8');
   await writeFile(path.join(OUT_DIR, 'meta.json'), JSON.stringify(meta, null, 2), 'utf8');
 
-  const reviewJson = { generatedAt: meta.generatedAt, ...review, excelWarnings, aslSkipped };
+  const reviewJson = { generatedAt: meta.generatedAt, ...review };
   await writeFile(
     path.join(REVIEW_DIR, 'match-review.json'),
     JSON.stringify(reviewJson, null, 2),
@@ -635,7 +629,7 @@ async function main() {
   const md = [];
   md.push(`# Match review (${meta.generatedAt})`, '');
   md.push(
-    `Fix entries by adding overrides to \`data/overrides.json\` ("Title|Year": tmdbId, [ids], or "skip"), then re-run \`npm run data\`.`,
+    `Fix a rated film by setting its \`tmdbId\` in \`data/ratings.json\`; fix a collection entry with \`data/overrides.json\` ("Title|Year": tmdbId, [ids], or "skip"). Then re-run \`npm run data\`.`,
     '',
   );
   const section = (title, items, fmt) => {
@@ -674,17 +668,6 @@ async function main() {
       `- **${i.title}** (${i.year}) [${i.source}] → ${i.chosen ? fmtCand(i.chosen) : '–'}: ${i.reason}`,
   );
   section('Resolution notes', review.resolutionNotes, (i) => `- ${i}`);
-  section(
-    'Excel warnings',
-    excelWarnings,
-    (i) => `- row ${i.row}: **${i.title}** (${i.kind}): ${i.detail}`,
-  );
-  md.push(
-    `## ASL rows skipped (${aslSkipped.length})`,
-    '',
-    `Placeholder values (NA / ? / _) and embedded avg rows. Informational only; full list in match-review.json.`,
-    '',
-  );
   await writeFile(path.join(REVIEW_DIR, 'match-review.md'), md.join('\n'), 'utf8');
 
   const stats = fetchStats();

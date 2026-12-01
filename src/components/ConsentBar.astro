@@ -427,4 +427,17 @@
     --c-kt: transparent;
     --c-kb: transparent;
   }
+
+  /* Phones: the bottom tab bar (global.css, same 860px breakpoint) stays usable. The bar
+     sits just above it, and below the tab bar's sheets and their backdrop (z-index 64+). */
+  @media (max-width: 860px) {
+    .consent {
+      bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: var(--c-pad);
+      z-index: 63;
+    }
+    .consent.consent--inset {
+      bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 12px);
+    }
+  }
 </style>

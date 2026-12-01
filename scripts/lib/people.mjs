@@ -1,6 +1,6 @@
 // People and credits for the person-aware features (search, compare, graph).
 // Built from the credits TMDB appends to every cached /movie/{id} answer, so
-// they cost no extra API calls and work in --excel-only mode.
+// they cost no extra API calls and work offline.
 
 // Role codes used in credits.json. Writers belong to the content side of the
 // rating system; the four crew roles after them each pair with a form
