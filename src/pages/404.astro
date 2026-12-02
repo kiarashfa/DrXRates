@@ -1,30 +1,151 @@
 ---
 // Built to dist/404.html, which GitHub Pages serves (with a real 404 status)
-// for any unknown URL under the site.
+// for any unknown URL under the site. The clapperboard is the same one the Dr. X Desk 404 uses.
 import Base from '../layouts/Base.astro';
 import { withBase } from '../lib/util.js';
 ---
 
-<Base title="Reel not found" description="This page isn't in the archive." noindex>
-  <section class="wrap" style="padding-top:4rem; padding-bottom:3rem; max-width:720px;">
-    <p class="faint small" style="letter-spacing:0.15em; text-transform:uppercase; margin:0;">
-      Error 404
-    </p>
-    <h1 style="font-size:clamp(2.1rem, 5vw, 3.2rem);">This reel isn't on the shelf.</h1>
-    <p class="muted">
-      The page you asked for doesn't exist. The link may be old, or the film may have moved.
-      Everything that is in the archive is a search away.
-    </p>
-    <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:1.4rem;">
-      <a class="btn primary" style="text-decoration:none;" href={withBase('/archive')}>
-        Search the archive
-      </a>
-      <a class="btn" style="text-decoration:none;" href={withBase('/collections')}>
-        Collections
-      </a>
-      <a class="btn" style="text-decoration:none;" href={withBase('/directors')}>
-        Directors
-      </a>
+<Base
+  title="Not found"
+  description="There is no page at this address. The film may have moved."
+  noindex
+>
+  <section class="nf wrap">
+    <div class="nf-art" aria-hidden="true">
+      <div class="nf-sticks"></div>
+      <div class="nf-slate">
+        <div>
+          Scene<b>404</b>
+        </div>
+        <div>
+          Take<b>1</b>
+        </div>
+        <div>
+          Roll<b>None</b>
+        </div>
+        <div class="nf-wide">
+          <span>
+            Director <b>Dr. X</b>
+          </span>
+          <span>
+            Notes <b>Page not found</b>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="nf-text">
+      <h1>Cut.</h1>
+      <p class="muted">
+        Nothing was shot at this address. The link may be old, or the film may have moved.
+        Everything that is in the archive is a search away.
+      </p>
+      <div class="nf-actions">
+        <a class="btn primary" href={withBase('/archive')}>
+          Search the archive
+        </a>
+        <a class="btn" href={withBase('/collections')}>
+          Collections
+        </a>
+        <a class="btn" href={withBase('/directors')}>
+          Directors
+        </a>
+      </div>
     </div>
   </section>
 </Base>
+
+<style>
+  /* The board and the words sit in the middle of the page, height as well as width. */
+  .nf {
+    min-height: 72vh;
+    display: grid;
+    grid-template-columns: minmax(0, 520px) minmax(0, 420px);
+    gap: 5rem;
+    align-items: center;
+    justify-content: center;
+    padding-block: 3rem 4rem;
+  }
+  .nf-sticks {
+    height: 68px;
+    border: 2px solid var(--ink);
+    border-radius: 8px 8px 0 0;
+    background: repeating-linear-gradient(115deg, var(--ink) 0 40px, var(--bg) 40px 80px);
+    transform: rotate(-4deg);
+    transform-origin: left bottom;
+    margin-bottom: -2px;
+  }
+  .nf-slate {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 2px solid var(--ink);
+    border-radius: 0 0 8px 8px;
+    background: var(--bg-panel);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .nf-slate > div {
+    padding: 0.9rem 1rem;
+    min-height: 92px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .nf-slate > div:nth-child(3) {
+    border-right: 0;
+  }
+  .nf-slate b {
+    display: block;
+    margin-top: 0.6rem;
+    font: 500 2.6rem/1 var(--font-display);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--accent);
+  }
+  .nf-slate .nf-wide {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 2rem;
+    min-height: 0;
+    border: 0;
+  }
+  .nf-slate .nf-wide b {
+    display: inline;
+    margin: 0 0 0 0.5rem;
+    font-size: 1.5rem;
+  }
+  .nf-slate .nf-wide span:last-child b {
+    color: var(--ink);
+  }
+  .nf-text h1 {
+    font-size: clamp(3.5rem, 9vw, 5.25rem);
+    line-height: 1;
+  }
+  .nf-text p {
+    margin: 1rem 0 1.6rem;
+    font-size: 1.15rem;
+    line-height: 1.55;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .nf-actions a {
+    text-decoration: none;
+  }
+
+  @media (max-width: 960px) {
+    .nf {
+      grid-template-columns: minmax(0, 520px);
+      gap: 2.5rem;
+      padding-top: 2rem;
+    }
+  }
+  @media (max-width: 520px) {
+    .nf-slate b {
+      font-size: 2rem;
+    }
+  }
+</style>
