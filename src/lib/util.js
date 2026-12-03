@@ -17,6 +17,17 @@ export const THEME_BG = { light: '#f4efe4', dark: '#0f0e0c', matrix: '#020906' }
 // through untouched below.
 const IMG_BASE = meta.imageBase || 'https://image.tmdb.org/t/p/';
 
+// "just now", "4 min ago", "3 h ago", "yesterday", "12 Oct".
+export function ago(iso, now = Date.now()) {
+  if (!iso) return '';
+  const min = Math.round((now - Date.parse(iso)) / 60000);
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  if (min < 24 * 60) return `${Math.round(min / 60)} h ago`;
+  if (min < 48 * 60) return 'yesterday';
+  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
 export function withBase(path) {
   const b = import.meta.env.BASE_URL || '/';
   return (b.endsWith('/') ? b.slice(0, -1) : b) + path;

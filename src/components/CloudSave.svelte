@@ -16,26 +16,21 @@
     connectGoogle,
     connectDropbox,
     finishDropbox,
+    isDropboxReturn,
     disconnect,
     sync,
     loadGoogle,
-    cloudStatus,
-  } from '../lib/cloud.js';
-  import {
-    CLOUD_EVENT,
-    CLOUD_KEY,
-    PROVIDERS,
-    cloudState,
-    unsaved,
-    ago,
-  } from '../lib/cloud-state.js';
+    syncStatus,
+  } from '../lib/cloud/index.ts';
+  import { cloudConfig } from '../lib/cloud/config.ts';
+  import { PROVIDERS, cloudState, unsaved } from '../lib/cloud/state.ts';
   import { CHANGED_EVENT } from '../lib/store.js';
-  import { withBase } from '../lib/util.js';
+  import { ago, withBase } from '../lib/util.js';
 
   let { variant = 'panel' } = $props();
 
   let cloud = $state(cloudState());
-  let status = $state(cloudStatus());
+  let status = $state(syncStatus());
   let pending = $state(unsaved());
   let notice = $state('');
   let noticeKind = $state('');
@@ -140,15 +135,14 @@
   const warmGoogle = () => AVAILABLE.google && loadGoogle().catch(() => {});
 
   onMount(() => {
-    window.addEventListener(CLOUD_EVENT, refresh);
+    window.addEventListener(cloudConfig.events.cloud, refresh);
     window.addEventListener(CHANGED_EVENT, refresh);
-    const onStorage = (e) => (e.key === CLOUD_KEY || e.key == null) && refresh();
+    const onStorage = (e) => (e.key === cloudConfig.keys.cloud || e.key == null) && refresh();
     window.addEventListener('storage', onStorage);
     const tick = setInterval(() => (now = Date.now()), 30_000);
     if (!booted) {
       booted = true;
-      const back = new URLSearchParams(location.search).has('state');
-      if (back) run('dropbox', finishDropbox);
+      if (isDropboxReturn()) run('dropbox', finishDropbox);
       // A save from another device shows up when this page opens.
       else if (cloud)
         sync().then(
@@ -157,7 +151,7 @@
         );
     }
     return () => {
-      window.removeEventListener(CLOUD_EVENT, refresh);
+      window.removeEventListener(cloudConfig.events.cloud, refresh);
       window.removeEventListener(CHANGED_EVENT, refresh);
       window.removeEventListener('storage', onStorage);
       clearInterval(tick);
@@ -166,9 +160,10 @@
 
   function stateLine(s) {
     if (status.state === 'saving') return { kind: 'pending', text: 'Saving…' };
-    if (status.state === 'error') return { kind: 'error', text: status.message ?? "Couldn't save" };
+    if (status.state === 'error')
+      return { kind: 'error', text: status.error?.message ?? "Couldn't save" };
     if (status.state === 'auth')
-      return { kind: 'pending', text: `${status.message ?? 'Sign in again to save.'}` };
+      return { kind: 'pending', text: `${status.error?.message ?? 'Sign in again to save.'}` };
     if (pending) return { kind: 'pending', text: 'Changes not saved yet' };
     return { kind: '', text: s.savedAt ? `Saved ${ago(s.savedAt, now)}` : 'Connected' };
   }

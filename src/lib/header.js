@@ -8,7 +8,9 @@ import { withBase, tmdbImg } from './util.js';
 import { fmtScore } from '../../shared/rating-meta.mjs';
 import { NAV, NAV_LINKS, isCurrent } from './nav.js';
 import { CHANGED_EVENT, CHANGED_KEY } from './store.js';
-import { CLOUD_EVENT, CLOUD_KEY, PROVIDERS, cloudState, unsaved, ago } from './cloud-state.js';
+import { cloudConfig } from './cloud/config.ts';
+import { PROVIDERS, cloudState, unsaved } from './cloud/state.ts';
+import { ago } from './util.js';
 
 const PHONE = window.matchMedia('(max-width: 860px)');
 const BASE = import.meta.env.BASE_URL || '/';
@@ -603,7 +605,7 @@ function initProfile() {
       line.innerHTML = `<span class="cloud-state" title="${label}">${s.savedAt ? `Saved ${ago(s.savedAt)}` : `Connected to ${label}`}</span>`;
   }
 
-  const cloud = () => import('./cloud.js');
+  const cloud = () => import('./cloud/index.ts');
   function start() {
     if (autosave || !cloudState()) return;
     autosave = true;
@@ -613,7 +615,7 @@ function initProfile() {
     );
   }
 
-  window.addEventListener(CLOUD_EVENT, (e) => {
+  window.addEventListener(cloudConfig.events.cloud, (e) => {
     if (e.detail) status = e.detail;
     paint();
     start();
@@ -621,7 +623,7 @@ function initProfile() {
   window.addEventListener(CHANGED_EVENT, paint);
   window.addEventListener('storage', (e) => {
     if (e.key === 'cinema.profile.v1' || e.key == null) window.__paintAvatars?.();
-    if (e.key === CLOUD_KEY || e.key === CHANGED_KEY || e.key == null) paint();
+    if (e.key === cloudConfig.keys.cloud || e.key === CHANGED_KEY || e.key == null) paint();
   });
   // Opening the menu refreshes "4 min ago"; Google needs its sign-in script
   // ready before a click can open its window.
