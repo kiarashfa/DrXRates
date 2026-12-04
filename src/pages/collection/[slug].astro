@@ -25,7 +25,7 @@ const avg = rated.length ? rated.reduce((a, m) => a + m.myRating.overall, 0) / r
 const directorSlug =
   collection.type === 'director' && collection.personName
     ? ([...directorBySlug.keys()].find(
-        (s) => directorBySlug.get(s).name === collection.personName,
+        (s) => directorBySlug.get(s)?.name === collection.personName,
       ) ?? null)
     : null;
 ---

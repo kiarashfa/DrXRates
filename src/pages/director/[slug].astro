@@ -74,7 +74,7 @@ const tabs = [
   bioParas.length > 0 && { key: 'bio', label: 'Biography' },
   cards.length > 0 && { key: 'films', label: `Films (${cards.length})` },
   director.films.length > 0 && { key: 'asl', label: `Shot length (${director.films.length})` },
-].filter(Boolean);
+].filter((t): t is { key: string; label: string } => Boolean(t));
 const firstTab = tabs[0]?.key;
 ---
 

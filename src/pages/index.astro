@@ -16,7 +16,7 @@ const topRated = [...rated]
 const recent = [...rated]
   .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || b.myRating.overall - a.myRating.overall)
   .slice(0, 16);
-const cardProps = (m) => ({
+const cardProps = (m: (typeof movies)[number]) => ({
   slug: m.slug,
   title: m.title,
   year: m.year,

@@ -11,7 +11,7 @@ const scores = film.myRating.scores;
 const C = 230; // centre of the 600 × 460 drawing
 const R0 = 82; // the hub
 const STEP = 24; // ring spacing: one score point
-const point = (r, deg) => [
+const point = (r: number, deg: number) => [
   C + r * Math.cos((deg * Math.PI) / 180),
   C + r * Math.sin((deg * Math.PI) / 180),
 ];

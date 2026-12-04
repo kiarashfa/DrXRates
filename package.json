@@ -3,6 +3,9 @@
   "version": "2.2.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "data": "node scripts/build-data.mjs",
     "data:excel-only": "node scripts/build-data.mjs --excel-only",
@@ -12,6 +15,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "brand": "node scripts/brand/brand.ts",
+    "check": "astro check && npm run format:check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"
@@ -28,11 +32,13 @@
     "svelte": "^5.56.4"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "playwright-core": "1.65.1",
     "prettier": "3.9.10",
     "prettier-plugin-astro": "1.1.2",
-    "prettier-plugin-svelte": "4.1.1"
+    "prettier-plugin-svelte": "4.1.1",
+    "typescript": "^6.0.3"
   }
 }

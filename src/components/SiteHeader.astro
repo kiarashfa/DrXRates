@@ -25,7 +25,7 @@ const groupCurrent = (g: { items: { href: string; also?: string }[] }) => g.item
 // Phone tabs: every entry except About (an icon in the top bar), Search third.
 const tabs: any[] = NAV_ENTRIES.filter((n) => n.id !== 'about');
 tabs.splice(2, 0, { id: 'search', label: 'Search', icon: 'search' });
-const about = NAV_ENTRIES.find((n) => n.id === 'about');
+const about: any = NAV_ENTRIES.find((n) => n.id === 'about');
 const mine: any = NAV_ENTRIES.find((n: any) => n.profile);
 // The inline script at the end puts the visitor's picture (or monogram) and
 // name into every [data-avatar] and [data-profile-name], straight from

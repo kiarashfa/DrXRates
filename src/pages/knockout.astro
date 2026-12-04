@@ -12,7 +12,9 @@ const counts = { drx: movies.filter((m) => m.myRating).length, archive: movies.l
 const collectionList = collections.map((c) => ({ slug: c.slug, title: c.title, ids: c.movieIds }));
 // Each cup's card: its top three seeds' posters, fanned (2, 1, 3).
 const cups = CUPS.map((c) => {
-  const bySeed = new Map(c.entrants.map((e) => [e.seed, e.poster]));
+  const bySeed = new Map(
+    c.entrants.map((e: { seed: number; poster: string }) => [e.seed, e.poster]),
+  );
   return {
     slug: c.slug,
     title: c.title,

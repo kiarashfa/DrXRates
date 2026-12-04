@@ -133,6 +133,9 @@ const CREW = [
   },
 ];
 
+/**
+ * @param {{ movies: any[], credits: any, people: any, directorPageFor?: (name: string) => string | null, listSize?: number }} options
+ */
 export function computeInsights({
   movies,
   credits,

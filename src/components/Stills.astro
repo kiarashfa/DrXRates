@@ -14,18 +14,32 @@
 // keep scoping attributes off the ~100 elements a long film has.
 import { stillUrl, withBase } from '../lib/util.js';
 
+interface Frame {
+  n: number;
+  w: number;
+  h: number;
+  c: string;
+  g: number;
+  scene: string | null;
+}
+interface Props {
+  id: number;
+  title: string;
+  frames: Frame[];
+}
 const { id, title, frames } = Astro.props;
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-const pad = (n) => String(n).padStart(3, '0');
+const pad = (n: number) => String(n).padStart(3, '0');
 const total = frames.length;
 const [lead, ...rest] = frames;
 
 // Alt text and the viewer use scene titles without their trailing emoji.
-const plain = (s) =>
+const plain = (s: string | null) =>
   s ? s.replace(/[\s\p{Extended_Pictographic}\u{FE0F}\u{200D}]+$/u, '').trim() || null : null;
-const alt = (f) =>
+const alt = (f: Frame) =>
   `Still ${f.n} of ${total} from ${title}${plain(f.scene) ? `: ${plain(f.scene)}` : ''}`;
-const range = (fr) => (fr.length === 1 ? `frame ${fr[0].n}` : `frames ${fr[0].n}–${fr.at(-1).n}`);
+const range = (fr: Frame[]) =>
+  fr.length === 1 ? `frame ${fr[0].n}` : `frames ${fr[0].n}–${fr.at(-1)?.n}`;
 
 // Grid tiles share the film's most common shape so rows stay even; other
 // shapes sit whole on the tile's background.
@@ -37,13 +51,13 @@ for (const f of rest) {
 const tileAr = [...shapes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '2.4';
 
 // Grid sections: runs of frames sharing a scene title (untitled frames run together).
-const scenes = [];
+const scenes: { title: string | null; frames: Frame[] }[] = [];
 for (const f of rest) {
   const last = scenes.at(-1);
   if (last && last.title === f.scene) last.frames.push(f);
   else scenes.push({ title: f.scene, frames: [f] });
 }
-const posts = [];
+const posts: Frame[][] = [];
 for (const f of rest) {
   const last = posts.at(-1);
   if (last && last[0].g === f.g) last.push(f);

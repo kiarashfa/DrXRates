@@ -16,7 +16,7 @@ const {
   noindex = false,
 } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
-const absolute = (p) => new URL(p, Astro.site).href;
+const absolute = (p: string) => new URL(p, Astro.site).href;
 const pageUrl = absolute(Astro.url.pathname);
 // Link preview: every page uses the one site image (see scripts/brand/).
 const imageUrl = absolute(withBase('/og-image.jpg'));

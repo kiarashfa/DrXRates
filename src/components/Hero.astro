@@ -14,7 +14,7 @@ import { withBase } from '../lib/util.js';
 
 const k = HERO_PICTURE;
 const pic = HERO_PICTURES[k];
-const src = (f) => withBase(`/hero/${k}-${f}.webp`);
+const src = (f: string) => withBase(`/hero/${k}-${f}.webp`);
 const fig = src('fig');
 const srcset = `${src('fig-720')} 720w, ${src('fig-900')} 900w, ${fig} ${pic.w}w`;
 const sizes = '(max-width: 760px) 100vw, 720px';
@@ -29,12 +29,15 @@ const halves = [
     sub: 'The story: what the film carries.',
   },
 ];
-const n = (v) => v.toLocaleString('en-US');
+const n = (v: number) => v.toLocaleString('en-US');
 const dust = Array.from({ length: 18 }, (_, i) => {
   const s = 1.5 + (i % 4) * 1.1;
   return `left:${14 + ((i * 37) % 72)}%;top:${12 + ((i * 53) % 76)}%;width:${s}px;height:${s}px;--o:${0.12 + (i % 3) * 0.1};--dx:${(i % 2 ? 1 : -1) * (10 + i * 2)}px;animation-duration:${10 + (i % 5) * 2.5}s;animation-delay:-${i * 1.3}s`;
 });
-const pillStyle = (h) => `left:${pic[h][0]}%;top:${pic[h][1]}%`;
+const pillStyle = (h: string) => {
+  const at = pic[h as 'form' | 'content'];
+  return `left:${at[0]}%;top:${at[1]}%`;
+};
 ---
 
 <section

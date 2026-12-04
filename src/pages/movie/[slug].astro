@@ -11,10 +11,16 @@ export async function getStaticPaths() {
   return movies.map((m) => ({ params: { slug: m.slug }, props: { movie: m } }));
 }
 
+interface Props {
+  movie: (typeof movies)[number];
+}
 const { movie } = Astro.props;
 const backdrop = tmdbImg(movie.backdrop, 'w1280');
 const poster = tmdbImg(movie.poster, 'w342');
-const directorLinks = movie.directors.map((d) => ({ ...d, page: directorPageFor(d.name) }));
+const directorLinks = movie.directors.map((d: { name: string }) => ({
+  ...d,
+  page: directorPageFor(d.name),
+}));
 const stills = stillsFor(movie.id);
 const aslDirector = movie.asl ? allDirectors.find((d) => d.name === movie.asl.director) : null;
 const reportProps = {
@@ -63,7 +69,7 @@ const panelProps = {
           {movie.genres.length > 0 && <span>{movie.genres.join(' · ')}</span>}
         </div>
         <div class="hero-meta" style="margin-top:0.4rem;">
-          {directorLinks.map((d) => (
+          {directorLinks.map((d: { name: string; page: string | null }) => (
             <span>
               directed by{' '}
               {d.page ? (
@@ -123,7 +129,7 @@ const panelProps = {
       {movie.cast.length > 0 && (
         <div class="panel" data-testid="cast-panel">
           <h3 class="credits-title">Cast</h3>
-          {movie.cast.slice(0, 10).map((c) => (
+          {movie.cast.slice(0, 10).map((c: { name: string; character?: string | null }) => (
             <div class="credit-row">
               <span class="actor">{c.name}</span>
               <span class="dots">·</span>

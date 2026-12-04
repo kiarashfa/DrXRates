@@ -78,6 +78,7 @@ export function importBackupData(parsed) {
   if (!present.length) {
     throw new Error('Not a Dr. X Rates backup: no ratings or other saved data found.');
   }
+  /** @type {Record<string, { imported?: number, skipped?: number }>} */
   const sections = {};
   for (const name of present) sections[name] = SECTIONS[name].merge(parsed[name]);
   return { sections };

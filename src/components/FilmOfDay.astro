@@ -21,7 +21,7 @@ const entries = schedule.map((d) => ({
   overview: d.overview ?? '',
 }));
 const e = entries.find((x) => x.date === first?.date);
-const kicker = (iso) =>
+const kicker = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',

@@ -34,6 +34,8 @@ jobs:
 
       - run: npm ci
 
+      - run: npm run check
+
       # Consumed by astro.config.mjs; correct for both user sites (username.github.io, base "/")
       # and project sites (base "/<repo>"). The cloud-save ids are public OAuth ids from the repository variables.
       - name: Build site
